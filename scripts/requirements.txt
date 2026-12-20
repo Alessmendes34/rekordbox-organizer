@@ -1,0 +1,2 @@
+pyrekordbox>=0.5
+numpy>=1.26
