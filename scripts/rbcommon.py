@@ -11,6 +11,28 @@ AUDIO_EXT = {".wav", ".mp3", ".flac", ".aif", ".aiff", ".m4a"}
 LOSSLESS = {".wav", ".flac", ".aif", ".aiff"}
 
 
+def csv_safe(value):
+    """Stop spreadsheet apps from running track metadata as a formula.
+
+    Artist/title tags come from downloaded files; a cell starting with
+    = + - @ tab or CR would be executed by Excel/Numbers. Prefix with '.
+    Numbers are left alone so numeric columns stay numeric.
+    """
+    if isinstance(value, str) and value[:1] in ("=", "+", "-", "@", "\t", "\r"):
+        try:
+            float(value)  # e.g. "-2.76" read back from a CSV: keep as number
+            return value
+        except ValueError:
+            return "'" + value
+    return value
+
+
+def safe_row(row):
+    if isinstance(row, dict):
+        return {k: csv_safe(v) for k, v in row.items()}
+    return [csv_safe(v) for v in row]
+
+
 def library_dir() -> Path:
     """Folder holding master.db (works on macOS and Windows via pyrekordbox)."""
     for key in ("rekordbox7", "rekordbox6"):

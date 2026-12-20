@@ -15,7 +15,7 @@ from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 
-from rbcommon import open_snapshot, track_rows
+from rbcommon import open_snapshot, safe_row, track_rows
 
 SR, NFFT, HOP = 11025, 2048, 1024
 
@@ -137,8 +137,8 @@ def write_csv(out, rows, skipped=()):
     with open(out, "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=COLS, extrasaction="ignore")
         w.writeheader()
-        w.writerows(sorted(rows, key=lambda r: -float(r.get("score") or -99)))
-        w.writerows({**r, "error": reason} for r, reason in skipped)
+        w.writerows(safe_row(r) for r in sorted(rows, key=lambda r: -float(r.get("score") or -99)))
+        w.writerows(safe_row({**r, "error": reason}) for r, reason in skipped)
 
 
 def rescore(path, levels):

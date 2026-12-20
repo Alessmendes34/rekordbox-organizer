@@ -19,7 +19,7 @@ from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 
-from rbcommon import LOSSLESS, open_snapshot, track_rows
+from rbcommon import LOSSLESS, open_snapshot, safe_row, track_rows
 
 NFFT = 8192
 
@@ -122,7 +122,7 @@ def main():
     with open(os.path.join(a.out, "quality.csv"), "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=cols, extrasaction="ignore")
         w.writeheader()
-        w.writerows(res)
+        w.writerows(safe_row(r) for r in res)
 
     flagged = [r for r in res if r["verdict"] in ("bad", "poor", "fake lossless")]
     if not a.no_spectrograms:
@@ -144,8 +144,8 @@ def main():
         w.writerow(["group", "artist", "title", "length_s", "verdict", "cutoff_khz", "kbps", "ID", "path"])
         for gi, g in enumerate(dupes, 1):
             for r in sorted(g, key=lambda r: -(r.get("cutoff_khz") or 0)):
-                w.writerow([gi, r["artist"], r["title"], r["length"], r["verdict"],
-                            r.get("cutoff_khz"), r.get("kbps"), r["ID"], r["path"]])
+                w.writerow(safe_row([gi, r["artist"], r["title"], r["length"], r["verdict"],
+                            r.get("cutoff_khz"), r.get("kbps"), r["ID"], r["path"]]))
 
     counts = defaultdict(int)
     for r in res:
