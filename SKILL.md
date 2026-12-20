@@ -82,7 +82,22 @@ for "how much I like it", and My Tags combine with other tags (genre, vibe,
 set slot). If the user really wants stars, set `DjmdContent.Rating` (0-5)
 with the same backup/closed-Rekordbox rules, and only for 5 levels.
 
-### 4. Duplicates and quality
+### 4. Set playlists (Warm Up / Peak Time / Closing)
+```bash
+python make_set_playlists.py --dry-run
+python make_set_playlists.py --closing-ids closing_picks.txt
+```
+Creates normal playlists inside a folder (default "Energy Sets"), which work on
+every Rekordbox plan. Defaults: Warm Up = 2-3, Peak Time = 6-7, Closing = 5-6.
+Adjust with `--warmup`, `--peak`, `--closing`. Re-running replaces the folder's playlists.
+
+A great closing set is high energy but *recognizable*: famous vocals and
+melodies, classics, edits of songs everyone knows. Audio features can't tell
+that, so read the artist/title of the energy 5-6 tracks yourself, pick the
+recognizable ones, and write their IDs to a file (one per line, note after
+the ID) for `--closing-ids`. Show the user the list so they can edit it.
+
+### 5. Duplicates and quality
 ```bash
 python quality_and_dupes.py --out quality_report
 ```
